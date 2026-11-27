@@ -2,8 +2,10 @@
 Speech recognition service – local, 100% free transcription with word-level
 timestamps using faster-whisper (CTranslate2).
 """
+import wave
 from pathlib import Path
 from typing import List, Optional
+import numpy as np
 from faster_whisper import WhisperModel
 from backend.config import settings
 from backend.models.schemas import WordTimestamp, SubtitleSegment
@@ -23,6 +25,13 @@ def get_whisper_model() -> WhisperModel:
     return _model
 
 
+def load_wav_as_float32(audio_path: Path) -> np.ndarray:
+    """Read a 16 kHz mono PCM16 WAV file into a normalized float32 numpy array."""
+    with wave.open(str(audio_path), "rb") as wf:
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def transcribe(audio_path: Path, language: Optional[str] = None) -> dict:
     """
     Transcribe *audio_path* locally using faster-whisper.
@@ -33,9 +42,10 @@ def transcribe(audio_path: Path, language: Optional[str] = None) -> dict:
         segments            : list of SubtitleSegment with word-level timestamps
     """
     model = get_whisper_model()
+    audio = load_wav_as_float32(audio_path)
 
     segments_gen, info = model.transcribe(
-        str(audio_path),
+        audio,
         language=language,
         word_timestamps=True,
         vad_filter=True,
