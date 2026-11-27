@@ -2,6 +2,7 @@
 Transcription route – audio extraction → language detection → Whisper transcription.
 """
 from pathlib import Path
+from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from backend.config import settings
 from backend.models.schemas import TranscriptionResponse
@@ -20,7 +21,7 @@ router = APIRouter()
 )
 async def transcribe_video(
     video_id: str,
-    style: str = Query("sentence", enum=["karaoke", "sentence"]),
+    style: Literal["karaoke", "sentence"] = Query("sentence"),
 ):
     """
     1. Extract audio from the uploaded video.
