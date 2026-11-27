@@ -1,68 +1,81 @@
 """
-Speech recognition service – full transcription with word-level timestamps.
-Uses OpenAI Whisper (verbose_json) for maximum accuracy.
+Speech recognition service – local, 100% free transcription with word-level
+timestamps using faster-whisper (CTranslate2).
 """
 from pathlib import Path
-from typing import List
-from openai import OpenAI
+from typing import List, Optional
+from faster_whisper import WhisperModel
 from backend.config import settings
 from backend.models.schemas import WordTimestamp, SubtitleSegment
 
+_model: Optional[WhisperModel] = None
 
-def transcribe(audio_path: Path) -> dict:
+
+def get_whisper_model() -> WhisperModel:
+    """Lazily load and cache the local WhisperModel."""
+    global _model
+    if _model is None:
+        _model = WhisperModel(
+            settings.whisper_model,
+            device=settings.whisper_device,
+            compute_type=settings.whisper_compute_type,
+        )
+    return _model
+
+
+def transcribe(audio_path: Path, language: Optional[str] = None) -> dict:
     """
+    Transcribe *audio_path* locally using faster-whisper.
     Returns a dict with:
-        language   : detected ISO-639-1 code
-        full_text  : complete transcript
-        segments   : list of SubtitleSegment (sentence-level, with word timestamps)
+        language            : detected ISO-639-1 code
+        language_confidence : probability (0.0–1.0)
+        full_text           : complete transcript
+        segments            : list of SubtitleSegment with word-level timestamps
     """
-    client = OpenAI(api_key=settings.openai_api_key)
+    model = get_whisper_model()
 
-    with open(audio_path, "rb") as audio_file:
-        response = client.audio.transcriptions.create(
-            model="whisper-1",
-            file=audio_file,
-            response_format="verbose_json",
-            timestamp_granularities=["word", "segment"],
-            temperature=0.0,   # deterministic – prioritise accuracy
-        )
-
-    language  = getattr(response, "language", "en") or "en"
-    full_text = getattr(response, "text", "")
-
-    # Build structured segments
-    raw_segments = getattr(response, "segments", []) or []
-    raw_words    = getattr(response, "words",    []) or []
-
-    # Map words to segments
-    word_map: dict[int, List[WordTimestamp]] = {}
-    for seg in raw_segments:
-        word_map[seg.id] = []
-
-    for w in raw_words:
-        # Whisper word objects have .word, .start, .end
-        wt = WordTimestamp(
-            word=w.word,
-            start=w.start,
-            end=w.end,
-        )
-        # Assign word to its segment (match by time overlap)
-        for seg in raw_segments:
-            if seg.start <= w.start < seg.end:
-                word_map.setdefault(seg.id, []).append(wt)
-                break
+    segments_gen, info = model.transcribe(
+        str(audio_path),
+        language=language,
+        word_timestamps=True,
+        vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 500},
+        beam_size=5,
+    )
 
     segments: List[SubtitleSegment] = []
-    for seg in raw_segments:
-        segments.append(SubtitleSegment(
-            text=seg.text.strip(),
-            start=seg.start,
-            end=seg.end,
-            words=word_map.get(seg.id, []),
-        ))
+    text_parts: List[str] = []
+
+    for seg in segments_gen:
+        seg_text = seg.text.strip()
+        if not seg_text:
+            continue
+        text_parts.append(seg_text)
+
+        words: List[WordTimestamp] = []
+        if seg.words:
+            for w in seg.words:
+                words.append(
+                    WordTimestamp(
+                        word=w.word,
+                        start=round(w.start, 3),
+                        end=round(w.end, 3),
+                        confidence=round(getattr(w, "probability", 1.0), 3),
+                    )
+                )
+
+        segments.append(
+            SubtitleSegment(
+                text=seg_text,
+                start=round(seg.start, 3),
+                end=round(seg.end, 3),
+                words=words,
+            )
+        )
 
     return {
-        "language": language,
-        "full_text": full_text,
+        "language": info.language or "en",
+        "language_confidence": round(getattr(info, "language_probability", 1.0), 3),
+        "full_text": " ".join(text_parts),
         "segments": segments,
     }

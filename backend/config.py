@@ -15,8 +15,13 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8000
 
-    # ── OpenAI ────────────────────────────────────────────────
+    # ── OpenAI (optional) ─────────────────────────────────────
     openai_api_key: str = ""
+
+    # ── Local Whisper (free, default) ─────────────────────────
+    whisper_model: str = "small"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
 
     # ── Upload limits ─────────────────────────────────────────
     max_video_size_mb: int = 500
@@ -29,12 +34,16 @@ class Settings(BaseSettings):
     output_dir: str = "storage/outputs"
 
     # ── CORS ──────────────────────────────────────────────────
-    cors_origins: list[str] = ["*"]
+    cors_origins: str = "*"
 
     # ── Cleanup ───────────────────────────────────────────────
     cleanup_after_hours: int = 24
 
     model_config = {"env_file": str(BASE_DIR / ".env"), "extra": "ignore"}
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     # ── Computed paths ────────────────────────────────────────
     @property
