@@ -107,13 +107,7 @@
       }
       if (projRes.ok) {
         const { jobs } = await projRes.json();
-        const sel = $("saved-projects-select");
-        jobs.forEach((j) => {
-          const opt = document.createElement("option");
-          opt.value = j.job_id;
-          opt.textContent = `${j.title || j.job_id.slice(0, 8)} (${j.status})`;
-          sel.appendChild(opt);
-        });
+        populateProjectsDropdown(jobs || []);
       }
     } catch (e) {
       console.warn("Init fetch warning:", e);
@@ -820,6 +814,51 @@
     });
   });
 
+  function populateProjectsDropdown(jobs) {
+    const sel = $("saved-projects-select");
+    if (!sel) return;
+    sel.innerHTML = `<option value="">Load saved project…</option>`;
+    jobs.forEach((j) => {
+      const opt = document.createElement("option");
+      opt.value = j.job_id;
+      opt.textContent = `${j.title || j.job_id.slice(0, 8)} (${j.status})`;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function refreshProjectsDropdown() {
+    try {
+      const res = await fetch("/api/auto-editor/jobs");
+      if (res.ok) {
+        const { jobs } = await res.json();
+        populateProjectsDropdown(jobs || []);
+      }
+    } catch {}
+  }
+
+  async function clearSavedProjects(singleJobId = null) {
+    showError(null);
+    const url = singleJobId
+      ? `/api/auto-editor/jobs/${encodeURIComponent(singleJobId)}`
+      : "/api/auto-editor/jobs";
+    try {
+      const res = await fetch(url, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to clear saved projects.");
+      if (!singleJobId || state.jobId === singleJobId) {
+        state.jobId = null;
+        state.timeline = null;
+        $("section-sync").classList.add("hidden");
+        $("section-timeline").classList.add("hidden");
+        $("section-export").classList.add("hidden");
+      }
+      await refreshProjectsDropdown();
+      showToast(data.message || "Saved projects cleared.", "success");
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
   // Modals: Saved Projects & Settings
   async function openProjectsModal() {
     $("projects-modal").classList.remove("hidden");
@@ -841,12 +880,19 @@
             <strong>${j.title || j.job_id.slice(0, 8)}</strong>
             <div class="ae-video-meta">${j.status} · ${j.stage || ""}</div>
           </div>
-          <button class="btn btn-secondary ae-mini-btn" type="button">Open</button>
+          <div style="display:flex;gap:.4rem;">
+            <button class="btn btn-secondary ae-mini-btn btn-open-proj" type="button">Open</button>
+            <button class="btn btn-ghost ae-mini-btn btn-del-proj" type="button">Delete</button>
+          </div>
         `;
-        item.querySelector("button").addEventListener("click", () => {
+        item.querySelector(".btn-open-proj").addEventListener("click", () => {
           $("saved-projects-select").value = j.job_id;
           $("projects-modal").classList.add("hidden");
           loadSavedProject();
+        });
+        item.querySelector(".btn-del-proj").addEventListener("click", async () => {
+          await clearSavedProjects(j.job_id);
+          openProjectsModal();
         });
         list.appendChild(item);
       });
@@ -854,6 +900,21 @@
       list.innerHTML = `<p class="drop-sub">Failed to load saved projects.</p>`;
     }
   }
+
+  $("clear-projects-btn")?.addEventListener("click", async () => {
+    const selectedId = $("saved-projects-select")?.value;
+    if (selectedId) {
+      await clearSavedProjects(selectedId);
+    } else {
+      if (!confirm("Clear all saved projects?")) return;
+      await clearSavedProjects(null);
+    }
+  });
+  $("modal-clear-all-projects")?.addEventListener("click", async () => {
+    if (!confirm("Clear all saved projects?")) return;
+    await clearSavedProjects(null);
+    openProjectsModal();
+  });
 
   $("open-projects-modal-btn")?.addEventListener("click", openProjectsModal);
   $("close-projects-modal")?.addEventListener("click", () => $("projects-modal").classList.add("hidden"));

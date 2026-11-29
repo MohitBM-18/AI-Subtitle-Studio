@@ -234,6 +234,38 @@ async def list_projects():
     }
 
 
+def _cleanup_job_files(job_id: str) -> None:
+    safe_id = Path(job_id).name
+    temp_dir = settings.temp_path / f"ae_{safe_id}"
+    if temp_dir.exists():
+        shutil.rmtree(temp_dir, ignore_errors=True)
+    script_dir = settings.auto_editor_path / "scripts"
+    if script_dir.exists():
+        for p in script_dir.glob(f"{safe_id}.*"):
+            p.unlink(missing_ok=True)
+    for p in settings.upload_path.glob(f"ae_{safe_id}_*"):
+        p.unlink(missing_ok=True)
+
+
+@router.delete("/jobs/{job_id}", summary="Delete a single saved Auto Editor project")
+async def delete_project(job_id: str):
+    _get_job_or_404(job_id)
+    job_store.delete(job_id)
+    _cleanup_job_files(job_id)
+    return {"message": f"Project {job_id} deleted."}
+
+
+@router.delete("/jobs", summary="Clear all saved Auto Editor projects")
+async def clear_all_projects():
+    jobs = job_store.list_jobs()
+    count = 0
+    for j in jobs:
+        job_store.delete(j.job_id)
+        _cleanup_job_files(j.job_id)
+        count += 1
+    return {"deleted": count, "message": f"Cleared {count} saved project(s)."}
+
+
 @router.post("/upload-script", response_model=ScriptUploadResponse)
 async def upload_script(
     file: Optional[UploadFile] = File(None),

@@ -54,6 +54,7 @@
         <option value="">Load saved project…</option>
       </select>
       <button id="load-project-btn" class="btn btn-secondary" type="button">Load</button>
+      <button id="clear-projects-btn" class="btn btn-ghost" type="button" title="Clear saved projects">Clear</button>
     </div>
   </header>
 
@@ -623,7 +624,10 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="projects-modal-title">Saved Projects</h3>
-      <button id="close-projects-modal" class="btn btn-ghost ae-mini-btn" type="button">Close</button>
+      <div style="display:flex;gap:.4rem;align-items:center;">
+        <button id="modal-clear-all-projects" class="btn btn-secondary ae-mini-btn" type="button">Clear All</button>
+        <button id="close-projects-modal" class="btn btn-ghost ae-mini-btn" type="button">Close</button>
+      </div>
     </div>
     <div id="projects-modal-list" class="ae-modal-list">
       <p class="drop-sub">Loading saved projects…</p>
