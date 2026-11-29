@@ -8,9 +8,9 @@
 
   if (!outputVideo || !downloadUrl) {
     document.querySelector('.results-card').innerHTML = `
-      <p style="color:#ef4444;font-size:1.1rem;">
+      <p style="color:#ffffff;font-size:1.1rem;">
         No processed video found. 
-        <a href="/upload.html" style="color:#a78bfa;">Start over</a>
+        <a href="/upload.html" style="color:#ffffff;text-decoration:underline;">Start over</a>
       </p>`;
     return;
   }

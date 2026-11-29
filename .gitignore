@@ -36,6 +36,7 @@ Desktop.ini
 storage/uploads/
 storage/temporary/
 storage/outputs/
+storage/auto_editor/
 
 # Keep the folders themselves (via .gitkeep)
 !storage/uploads/.gitkeep

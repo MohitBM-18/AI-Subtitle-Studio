@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Processing Status – AI Auto Editor</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/auto-processing.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="app-page">
+
+<div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
+<div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="/">
+      <span class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span>AI Subtitle Studio</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a class="nav-link" href="/upload.html">Subtitle Generator</a>
+      <a class="nav-link" href="/auto-editor.html">AI Auto Editor</a>
+      <a class="nav-link active" href="/auto-processing.html">Processing Monitor</a>
+    </div>
+  </div>
+</nav>
+
+<main class="ap-container">
+  <header class="ap-header">
+    <div>
+      <span class="hero-badge" style="margin-bottom:.75rem;">
+        <span class="hero-badge-dot"></span>
+        REAL-TIME PIPELINE MONITOR
+      </span>
+      <h1>Processing Status &amp; Diagnostics</h1>
+      <p class="ae-sub">Live task-level visibility across all 12 stages of the AI Auto Editor.</p>
+    </div>
+    <div class="ap-header-actions">
+      <a id="back-to-editor-btn" class="btn btn-secondary" href="/auto-editor.html">Back to Timeline</a>
+    </div>
+  </header>
+
+  <div id="ap-error" class="alert alert-error hidden"></div>
+
+  <!-- Overall Progress Card -->
+  <section class="ap-panel">
+    <div class="ap-overview-top">
+      <div>
+        <div class="ap-stage-title" id="ap-current-stage">Waiting for job…</div>
+        <div class="ap-stage-msg" id="ap-current-msg">Initializing pipeline monitor</div>
+      </div>
+      <div class="ap-pct-big" id="ap-overall-pct">0%</div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div id="ap-overall-bar" class="progress-bar-fill" style="width:0%"></div>
+    </div>
+
+    <div class="ap-stats-grid">
+      <div class="ap-stat">
+        <span class="ap-stat-label">Status</span>
+        <strong id="ap-status-val">queued</strong>
+      </div>
+      <div class="ap-stat">
+        <span class="ap-stat-label">Completed Tasks</span>
+        <strong id="ap-completed-tasks">0 / 0</strong>
+      </div>
+      <div class="ap-stat">
+        <span class="ap-stat-label">Remaining Tasks</span>
+        <strong id="ap-remaining-tasks">0</strong>
+      </div>
+      <div class="ap-stat">
+        <span class="ap-stat-label">Current File</span>
+        <strong id="ap-current-file">—</strong>
+      </div>
+      <div class="ap-stat">
+        <span class="ap-stat-label">Estimated Remaining</span>
+        <strong id="ap-eta">—</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Duration & Processing Summary -->
+  <section class="ap-panel hidden" id="ap-summary-panel">
+    <div class="ap-panel-head">
+      <h2>Processing Summary &amp; Duration Calculator</h2>
+    </div>
+    <div class="ap-summary-grid" id="ap-summary-grid"></div>
+    <div id="ap-warnings-box" class="ap-warnings hidden"></div>
+  </section>
+
+  <!-- Final Completed Video -->
+  <section class="ap-panel hidden" id="ap-completed-panel">
+    <div class="ap-panel-head">
+      <h2>Completed Output</h2>
+      <span class="ap-badge completed" id="ap-final-dur-badge">00:00:00.00</span>
+    </div>
+    <video id="ap-final-video" controls playsinline></video>
+    <div class="ap-actions">
+      <a id="ap-download-mp4" class="btn btn-primary btn-lg" href="#" download>Download MP4</a>
+      <a id="ap-download-srt" class="btn btn-secondary btn-lg hidden" href="#" download>Download SRT</a>
+    </div>
+  </section>
+
+  <!-- 12-Stage Detailed Checklist -->
+  <section class="ap-stages-grid" id="ap-stages-grid"></section>
+</main>
+
+<script src="/static/js/motion.js"></script>
+<script src="/static/js/auto-processing.js"></script>
+</body>
+</html>

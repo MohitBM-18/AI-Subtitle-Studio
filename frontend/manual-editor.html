@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Video Editor – AI Subtitle Studio</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/manual-editor.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="app-page">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="/">
+      <span class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span>AI Subtitle Studio</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a class="nav-link" href="/upload.html">Subtitle Generator</a>
+      <a class="nav-link" id="back-auto-editor-link" href="/auto-editor.html">AI Auto Editor</a>
+      <span class="nav-link active">Manual Editor</span>
+    </div>
+  </div>
+</nav>
+
+<main class="me-workspace">
+  <!-- Studio Top Bar -->
+  <header class="me-topbar">
+    <div>
+      <h1>Manual Video Editor</h1>
+      <p class="me-sub" id="me-project-sub">Fine-tune clips, audio, sound effects, and subtitles.</p>
+    </div>
+    <div class="me-toolbar-actions">
+      <button id="me-undo-btn" class="btn btn-secondary" type="button" disabled>Undo</button>
+      <button id="me-redo-btn" class="btn btn-secondary" type="button" disabled>Redo</button>
+      <button id="me-reset-btn" class="btn btn-secondary" type="button">Reset to AI Timeline</button>
+      <button id="me-save-btn" class="btn btn-secondary" type="button">Save Progress</button>
+      <button id="me-render-btn" class="btn btn-primary" type="button">Render &amp; Export MP4</button>
+    </div>
+  </header>
+
+  <div id="me-error" class="alert alert-error hidden"></div>
+
+  <!-- Main Workspace: Preview + Inspector -->
+  <div class="me-grid">
+    <!-- Left: Video Preview & Frame Controls -->
+    <section class="me-card me-preview-card">
+      <div class="me-card-head">
+        <h2>Preview</h2>
+        <span class="me-pill" id="me-timecode">00:00.00 / 00:00.00</span>
+      </div>
+      <div class="me-video-box">
+        <video id="me-video-player" playsinline controls></video>
+      </div>
+      <div class="me-transport">
+        <button id="me-play-btn" class="btn btn-primary" type="button">Play / Pause</button>
+        <button id="me-frame-back" class="btn btn-secondary" type="button">-1 Frame</button>
+        <button id="me-frame-fwd" class="btn btn-secondary" type="button">+1 Frame</button>
+        <input id="me-seek-bar" type="range" min="0" max="100" step="0.01" value="0" class="me-range" aria-label="Seek timeline" />
+      </div>
+    </section>
+
+    <!-- Right: Selected Clip Inspector -->
+    <section class="me-card me-inspector-card">
+      <div class="me-card-head">
+        <h2>Clip Inspector</h2>
+        <span class="me-pill" id="me-selected-badge">Select a clip</span>
+      </div>
+
+      <div id="me-inspector-empty" class="me-empty">
+        Click any clip on the timeline below to trim, split, reorder, mute, adjust volume, or attach a sound effect.
+      </div>
+
+      <div id="me-inspector-body" class="me-inspector-body hidden">
+        <div class="me-inspector-row">
+          <button id="me-move-left" class="btn btn-secondary" type="button">Move Left</button>
+          <button id="me-move-right" class="btn btn-secondary" type="button">Move Right</button>
+          <button id="me-split-btn" class="btn btn-secondary" type="button">Split Clip</button>
+          <button id="me-delete-btn" class="btn btn-secondary" type="button">Delete Clip</button>
+        </div>
+
+        <div class="me-fields-2">
+          <div class="me-field">
+            <label for="me-start-input">Source Start (sec)</label>
+            <input id="me-start-input" type="number" step="0.05" min="0" class="me-input" />
+          </div>
+          <div class="me-field">
+            <label for="me-end-input">Source End (sec)</label>
+            <input id="me-end-input" type="number" step="0.05" min="0" class="me-input" />
+          </div>
+        </div>
+
+        <div class="me-fields-2">
+          <div class="me-field">
+            <label for="me-vol-slider">Clip Volume: <span id="me-vol-label">100%</span></label>
+            <input id="me-vol-slider" type="range" min="0" max="200" step="5" value="100" class="me-range" />
+          </div>
+          <div class="me-field" style="justify-content:flex-end;">
+            <label class="me-checkbox">
+              <input id="me-mute-toggle" type="checkbox" />
+              <span>Mute Clip Audio</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="me-fields-2">
+          <div class="me-field">
+            <label for="me-sfx-select">Clip Sound Effect</label>
+            <select id="me-sfx-select" class="me-select">
+              <option value="">None</option>
+            </select>
+          </div>
+          <div class="me-field">
+            <label for="me-sfx-vol-slider">SFX Volume: <span id="me-sfx-vol-label">100%</span></label>
+            <input id="me-sfx-vol-slider" type="range" min="0" max="200" step="5" value="100" class="me-range" />
+          </div>
+        </div>
+
+        <div class="me-field">
+          <label for="me-sub-input">Subtitle / Text Overlay</label>
+          <textarea id="me-sub-input" rows="2" class="me-textarea"></textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Multi-Track Timeline -->
+  <section class="me-card">
+    <div class="me-card-head">
+      <h2>Multi-Track Timeline</h2>
+      <div class="me-duration-pills">
+        <span class="me-pill" id="me-dur-total">Total: 0.00s</span>
+        <span class="me-pill" id="me-dur-intro">Intro: 0.00s</span>
+        <span class="me-pill" id="me-dur-outro">Outro: 0.00s</span>
+      </div>
+    </div>
+
+    <div class="me-timeline-scroll">
+      <div class="me-timeline-canvas" id="me-timeline-canvas">
+        <div class="me-playhead" id="me-playhead" style="left:0%"></div>
+        <div class="me-track">
+          <span class="me-track-label">Video</span>
+          <div class="me-track-lane" id="me-video-lane"></div>
+        </div>
+        <div class="me-track">
+          <span class="me-track-label">Audio / SFX</span>
+          <div class="me-track-lane" id="me-audio-lane"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manual Render Progress & Export -->
+  <section class="me-card hidden" id="me-export-card">
+    <div class="me-card-head">
+      <h2>Manual Export</h2>
+      <span class="me-pill" id="me-render-status">Rendering</span>
+    </div>
+
+    <div id="me-render-progress-wrap" class="progress-wrap">
+      <div class="progress-label">
+        <span id="me-render-stage">Preparing manual render…</span>
+        <span id="me-render-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="me-render-bar" class="progress-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="me-final-result" class="me-final-result hidden">
+      <video id="me-final-video" controls playsinline></video>
+      <div class="me-toolbar-actions">
+        <a id="me-download-ai-btn" class="btn btn-secondary hidden" href="#" download>Download Original AI MP4</a>
+        <a id="me-download-manual-btn" class="btn btn-primary btn-lg" href="#" download>Export Manual MP4</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script src="/static/js/motion.js"></script>
+<script src="/static/js/manual-editor.js"></script>
+</body>
+</html>

@@ -3,47 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Subtitle Studio – Auto-Subtitles for Any Video</title>
+  <title>AI Subtitle Studio – Your Script. Your Videos. Perfectly Aligned.</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
 
-<!-- ── NAV ── -->
+<div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
+<div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
+
+<!-- ── STICKY GLASS NAVIGATION ── -->
 <nav class="nav">
   <div class="nav-inner">
-    <span class="logo">🎬 AI Subtitle Studio</span>
-    <a class="btn btn-primary" href="/upload.html">Start Free</a>
+    <a class="logo" href="/">
+      <span class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span>AI Subtitle Studio</span>
+    </a>
+
+    <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Toggle navigation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div id="nav-links" class="nav-links">
+      <a class="nav-link" href="/upload.html">Subtitle Generator</a>
+      <a class="nav-link" href="/auto-editor.html">AI Auto Editor</a>
+      <a class="nav-link" href="/auto-editor.html#projects">Saved Projects</a>
+      <a class="nav-link" href="/auto-editor.html#settings">Settings</a>
+    </div>
   </div>
 </nav>
 
 <!-- ── HERO ── -->
 <section class="hero">
   <div class="hero-content">
-    <span class="badge">Powered by OpenAI Whisper</span>
-    <h1>Add Perfect Subtitles<br>to Any Video — Instantly</h1>
+    <span class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI POWERED VIDEO EDITING
+    </span>
+    <h1>Your Script. Your Videos. <span class="text-gradient">Perfectly Aligned.</span></h1>
     <p class="hero-sub">
-      Upload a video, let AI detect the language, transcribe every word
-      with perfect timing, translate into 100+ languages, and export
-      a ready-to-post MP4 with subtitles burned in permanently.
+      Let AI understand your script, synchronize your footage and create publication-ready videos in minutes.
     </p>
     <div class="hero-cta">
-      <a class="btn btn-primary btn-lg" href="/upload.html">Upload Your Video</a>
-      <span class="hero-note">MP4 · MOV · MKV · AVI · WEBM &nbsp;|&nbsp; Up to 500 MB</span>
+      <a class="btn btn-primary btn-lg" href="/auto-editor.html">
+        <span>Start Creating</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a class="btn btn-secondary btn-lg" href="#features">Explore Features</a>
+    </div>
+    <div class="hero-meta-row">
+      <span class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        100+ Whisper Languages
+      </span>
+      <span class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Zero-Gap Cut Engine
+      </span>
+      <span class="hero-meta-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Local FFmpeg Studio
+      </span>
     </div>
   </div>
+
   <div class="hero-visual">
-    <div class="phone-mockup">
-      <div class="phone-screen">
-        <div class="mock-video"></div>
-        <div class="mock-subtitle karaoke">
-          <span>Hello</span>
-          <span class="active">world,</span>
-          <span>how</span>
-          <span>are</span>
-          <span>you?</span>
+    <div class="studio-preview-card">
+      <div class="studio-preview-top">
+        <div class="studio-dots"><span></span><span></span><span></span></div>
+        <span class="studio-pill">Auto-Sync Pipeline</span>
+      </div>
+      <div class="studio-wave-box">
+        <svg width="100%" height="52" viewBox="0 0 360 52" fill="none" preserveAspectRatio="none">
+          <rect x="6" y="18" width="5" height="16" rx="2.5" fill="#FFFFFF" opacity="0.45"/>
+          <rect x="18" y="10" width="5" height="32" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="30" y="14" width="5" height="24" rx="2.5" fill="#FFFFFF" opacity="0.65"/>
+          <rect x="42" y="4" width="5" height="44" rx="2.5" fill="#FFFFFF"/>
+          <rect x="54" y="16" width="5" height="20" rx="2.5" fill="#A1A1AA" opacity="0.6"/>
+          <rect x="66" y="8" width="5" height="36" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="78" y="20" width="5" height="12" rx="2.5" fill="#71717A" opacity="0.45"/>
+          <rect x="90" y="12" width="5" height="28" rx="2.5" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="102" y="5" width="5" height="42" rx="2.5" fill="#FFFFFF"/>
+          <rect x="114" y="15" width="5" height="22" rx="2.5" fill="#A1A1AA" opacity="0.7"/>
+          <rect x="126" y="9" width="5" height="34" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="138" y="19" width="5" height="14" rx="2.5" fill="#71717A" opacity="0.45"/>
+          <rect x="150" y="7" width="5" height="38" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="162" y="13" width="5" height="26" rx="2.5" fill="#FFFFFF" opacity="0.7"/>
+          <rect x="174" y="4" width="5" height="44" rx="2.5" fill="#FFFFFF"/>
+          <rect x="186" y="15" width="5" height="22" rx="2.5" fill="#A1A1AA" opacity="0.65"/>
+          <rect x="198" y="10" width="5" height="32" rx="2.5" fill="#FFFFFF" opacity="0.8"/>
+          <rect x="210" y="18" width="5" height="16" rx="2.5" fill="#71717A" opacity="0.45"/>
+          <rect x="222" y="8" width="5" height="36" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="234" y="12" width="5" height="28" rx="2.5" fill="#FFFFFF" opacity="0.7"/>
+          <rect x="246" y="5" width="5" height="42" rx="2.5" fill="#FFFFFF"/>
+          <rect x="258" y="16" width="5" height="20" rx="2.5" fill="#A1A1AA" opacity="0.6"/>
+          <rect x="270" y="11" width="5" height="30" rx="2.5" fill="#FFFFFF" opacity="0.8"/>
+          <rect x="282" y="19" width="5" height="14" rx="2.5" fill="#71717A" opacity="0.45"/>
+          <rect x="294" y="9" width="5" height="34" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+          <rect x="306" y="14" width="5" height="24" rx="2.5" fill="#FFFFFF" opacity="0.65"/>
+          <rect x="318" y="7" width="5" height="38" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+          <rect x="330" y="15" width="5" height="22" rx="2.5" fill="#A1A1AA" opacity="0.7"/>
+          <rect x="342" y="18" width="5" height="16" rx="2.5" fill="#FFFFFF" opacity="0.5"/>
+        </svg>
+        <div class="studio-track">
+          <div class="studio-clip creator">Creator Intro · 2.0s</div>
+          <div class="studio-clip ai">AI · 1.4s</div>
+          <div class="studio-clip creator">Creator · 1.8s</div>
         </div>
+        <div class="studio-track">
+          <div class="studio-clip ai">AI · 2.1s</div>
+          <div class="studio-clip creator">Creator · 1.5s</div>
+          <div class="studio-clip ai">AI · 1.2s</div>
+        </div>
+      </div>
+      <div class="studio-sub-preview">
+        <span>Your script, </span><span class="active-word">perfectly</span><span> synchronized.</span>
       </div>
     </div>
   </div>
@@ -51,71 +129,77 @@
 
 <!-- ── FEATURES ── -->
 <section class="section" id="features">
-  <h2 class="section-title">Everything You Need</h2>
-  <div class="grid grid-3">
-    <div class="card">
-      <div class="card-icon">🎙️</div>
-      <h3>Auto Language Detection</h3>
-      <p>Whisper identifies the spoken language automatically — no manual selection needed. Supports English, Hindi, Kannada, Tamil, Spanish, Japanese, and 95+ more.</p>
+  <div class="section-header reveal">
+    <h2 class="section-title">Precision Video Assembly</h2>
+    <p class="section-sub">Engineered for multilingual creators, educators, and AI-assisted storytelling.</p>
+  </div>
+  <div class="grid grid-3 reveal-stagger">
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <h3>Multilingual Intelligence</h3>
+      <p>Independent language detection per video across 100+ Whisper languages with script-guided priming and code-switching support.</p>
     </div>
-    <div class="card">
-      <div class="card-icon">⏱️</div>
-      <h3>Word-Level Timestamps</h3>
-      <p>Every single word is timestamped precisely. Subtitles appear and disappear in perfect sync with the speaker — no drifting, no guessing.</p>
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h3>Zero-Gap Acoustic Alignment</h3>
+      <p>Word-level forced alignment and adaptive RMS energy trimming remove dead-air pauses without clipping first or last syllables.</p>
     </div>
-    <div class="card">
-      <div class="card-icon">🌍</div>
-      <h3>AI Translation</h3>
-      <p>Translate subtitles into 100+ languages while preserving meaning, tone and context. Show original + translation simultaneously for bilingual audiences.</p>
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Script-First Parsing</h3>
+      <p>Upload TXT, MD, DOCX, PDF, or paste directly. Recognizes Creator Speech, AI Speech, Text Overlays, Slots, and Hooks.</p>
     </div>
-    <div class="card">
-      <div class="card-icon">🎨</div>
-      <h3>Karaoke Highlighting</h3>
-      <p>Display subtitles word-by-word with the active word highlighted — perfect for music videos, educational content and social media.</p>
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </div>
+      <h3>Overlay &amp; Karaoke Subtitles</h3>
+      <p>Burn your script's exact Text Overlays, original dialogue, or translated captions in Sentence or Karaoke highlight modes.</p>
     </div>
-    <div class="card">
-      <div class="card-icon">🔥</div>
-      <h3>Permanently Burned In</h3>
-      <p>Subtitles are hard-coded directly into the video frames using FFmpeg. Play the output on any device, app or platform — no subtitle track required.</p>
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <h3>Dual-Track Visual Timeline</h3>
+      <p>Preview individual cuts, fine-tune source timestamps, reorder blocks, and approve the sequence before final rendering.</p>
     </div>
-    <div class="card">
-      <div class="card-icon">📱</div>
-      <h3>Social Media Ready</h3>
-      <p>Export in Portrait 9:16, Landscape 16:9 or Square 1:1. Presets for Instagram Reels, TikTok, YouTube Shorts and more.</p>
+    <div class="card reveal">
+      <div class="card-icon-svg">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <h3>Publication-Ready Formats</h3>
+      <p>Export H.264 MP4s in 9:16 Portrait, 1:1 Square, or 16:9 Landscape with blurred background, fit, or crop framing.</p>
     </div>
   </div>
 </section>
 
 <!-- ── HOW IT WORKS ── -->
 <section class="section section-dark" id="how">
-  <h2 class="section-title">How It Works</h2>
-  <ol class="steps">
-    <li><span class="step-num">1</span><div><strong>Upload</strong> your video (MP4, MOV, MKV…)</div></li>
-    <li><span class="step-num">2</span><div><strong>AI detects</strong> the spoken language automatically</div></li>
-    <li><span class="step-num">3</span><div><strong>Whisper transcribes</strong> every word with timestamps</div></li>
-    <li><span class="step-num">4</span><div><strong>Choose</strong> original / translated / both subtitle tracks</div></li>
-    <li><span class="step-num">5</span><div><strong>Pick a style</strong> — Karaoke, Sentence, or a preset theme</div></li>
-    <li><span class="step-num">6</span><div><strong>Render &amp; download</strong> your finished MP4</div></li>
-  </ol>
-</section>
-
-<!-- ── LANGUAGES ── -->
-<section class="section" id="languages">
-  <h2 class="section-title">Supported Languages</h2>
-  <div class="lang-grid">
-    <span>🇬🇧 English</span><span>🇮🇳 Hindi</span><span>🇮🇳 Kannada</span>
-    <span>🇮🇳 Tamil</span><span>🇮🇳 Telugu</span><span>🇮🇳 Malayalam</span>
-    <span>🇮🇳 Bengali</span><span>🇪🇸 Spanish</span><span>🇫🇷 French</span>
-    <span>🇩🇪 German</span><span>🇯🇵 Japanese</span><span>🇰🇷 Korean</span>
-    <span>🇨🇳 Chinese</span><span>🇸🇦 Arabic</span><span>🇷🇺 Russian</span>
-    <span>🇵🇹 Portuguese</span><span>🇮🇹 Italian</span><span>+ 80 more</span>
+  <div class="section-header reveal">
+    <h2 class="section-title">Six-Step Production Pipeline</h2>
+    <p class="section-sub">From raw footage and written script to a polished, synchronized MP4.</p>
   </div>
+  <ol class="steps reveal-stagger">
+    <li class="reveal"><span class="step-num">01</span><div><strong>Script</strong> — Upload TXT, MD, DOCX, PDF or paste your dialogue directly.</div></li>
+    <li class="reveal"><span class="step-num">02</span><div><strong>Videos</strong> — Upload your Creator camera video and AI dialogue video.</div></li>
+    <li class="reveal"><span class="step-num">03</span><div><strong>Languages</strong> — Auto-detect or select languages, padding, and camera intro.</div></li>
+    <li class="reveal"><span class="step-num">04</span><div><strong>Sync &amp; Match</strong> — AI aligns every spoken turn and trims silence gaps.</div></li>
+    <li class="reveal"><span class="step-num">05</span><div><strong>Timeline</strong> — Preview clips, edit timestamps, and approve the cut order.</div></li>
+    <li class="reveal"><span class="step-num">06</span><div><strong>Export</strong> — Render a fast-start MP4 with optional Text Overlay subtitles.</div></li>
+  </ol>
 </section>
 
 <!-- ── FOOTER ── -->
 <footer class="footer">
-  <p>© 2025 AI Subtitle Studio &nbsp;·&nbsp; Built with OpenAI Whisper + FFmpeg</p>
+  <p>AI Subtitle Studio · Powered by Faster-Whisper &amp; FFmpeg</p>
 </footer>
 
+<script src="/static/js/motion.js"></script>
 </body>
 </html>

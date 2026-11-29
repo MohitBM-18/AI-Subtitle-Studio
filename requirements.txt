@@ -24,3 +24,11 @@ ffmpeg-python>=0.2.0           # Python wrapper around ffmpeg CLI
 
 # ── Background jobs & utilities ──────────────────────────────
 uuid                           # stdlib, listed for clarity
+
+# ── AI Auto Editor (script parsing, fuzzy matching, testing) ─
+python-docx>=1.1.0             # DOCX script parsing (zero-dep XML fallback included)
+pypdf>=4.0.0                   # PDF script parsing
+rapidfuzz>=3.6.0               # Fast multilingual fuzzy matching (difflib fallback included)
+pytest>=8.0.0                  # Automated test suite
+# Optional forced alignment (install if compatible with your Python/PyTorch version):
+# whisperx>=3.1.1

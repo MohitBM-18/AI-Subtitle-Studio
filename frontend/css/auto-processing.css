@@ -1,0 +1,162 @@
+/* ============================================================
+   Auto Processing Monitor – Pure Black & White Monochrome
+   ============================================================ */
+
+.ap-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ap-header h1 {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.ap-panel {
+  background: linear-gradient(180deg, #0E0E11, #070709);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ap-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ap-panel-head h2 { font-size: 1.1rem; font-weight: 700; }
+
+.ap-overview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ap-stage-title { font-size: 1.25rem; font-weight: 700; color: #FFFFFF; }
+.ap-stage-msg { font-size: .9rem; color: var(--text-muted); margin-top: .2rem; }
+.ap-pct-big { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; }
+
+.ap-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: .75rem;
+  margin-top: .25rem;
+}
+
+.ap-stat {
+  background: #000000;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.ap-stat-label { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+.ap-stat strong { font-size: .95rem; color: #FFFFFF; word-break: break-word; }
+
+.ap-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: .75rem;
+}
+
+.ap-warnings {
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  padding: .85rem 1rem;
+  font-size: .86rem;
+  color: #FFFFFF;
+}
+
+#ap-final-video { width: 100%; max-height: 420px; border-radius: 10px; background: #000; }
+.ap-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
+
+.ap-stages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1rem;
+}
+
+.ap-stage-card {
+  background: #09090B;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.ap-stage-card.running { border-color: #FFFFFF; box-shadow: 0 0 20px rgba(255, 255, 255, 0.08); }
+.ap-stage-card.completed { border-color: rgba(255, 255, 255, 0.35); }
+
+.ap-stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .55rem;
+}
+
+.ap-stage-head h3 { font-size: .86rem; font-weight: 700; letter-spacing: .02em; }
+
+.ap-task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+
+.ap-task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  font-size: .84rem;
+  color: var(--text-muted);
+}
+
+.ap-task-item.running { color: #FFFFFF; font-weight: 600; }
+.ap-task-item.completed { color: #FFFFFF; }
+
+.ap-badge {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  flex-shrink: 0;
+}
+
+.ap-badge.waiting { color: var(--text-muted); background: #000; }
+.ap-badge.running { color: #000; background: #FFFFFF; border-color: #FFFFFF; }
+.ap-badge.completed { color: #FFFFFF; background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.45); }
+.ap-badge.failed { color: #FFFFFF; background: #000; border-color: #FFFFFF; }
+.ap-badge.skipped { color: var(--text-muted); border-style: dashed; }

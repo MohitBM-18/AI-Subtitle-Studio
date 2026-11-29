@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Auto Editor – AI Subtitle Studio</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/auto-editor.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="app-page">
+
+<div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
+<div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
+
+<!-- ── STICKY GLASS NAVIGATION ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="/">
+      <span class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span>AI Subtitle Studio</span>
+    </a>
+
+    <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Toggle navigation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div id="nav-links" class="nav-links">
+      <a class="nav-link" href="/upload.html">Subtitle Generator</a>
+      <a class="nav-link active" href="/auto-editor.html">AI Auto Editor</a>
+      <button id="open-projects-modal-btn" class="nav-link" type="button">Saved Projects</button>
+      <button id="open-settings-modal-btn" class="nav-link" type="button">Settings</button>
+    </div>
+  </div>
+</nav>
+
+<main class="ae-container">
+  <!-- Studio Header -->
+  <header class="ae-header">
+    <div>
+      <span class="hero-badge" style="margin-bottom:.85rem;">
+        <span class="hero-badge-dot"></span>
+        AI POWERED VIDEO EDITING
+      </span>
+      <h1>Your Script. Your Videos. <span class="text-gradient">Perfectly Aligned.</span></h1>
+      <p class="ae-sub">Let AI understand your script, synchronize your footage and create publication-ready videos in minutes.</p>
+    </div>
+    <div class="ae-project-bar">
+      <select id="saved-projects-select" class="ae-select" aria-label="Load saved project">
+        <option value="">Load saved project…</option>
+      </select>
+      <button id="load-project-btn" class="btn btn-secondary" type="button">Load</button>
+    </div>
+  </header>
+
+  <!-- Sticky 6-Step Connected Workflow -->
+  <div class="ae-stepper-wrap">
+    <div class="ae-stepper" id="ae-stepper">
+      <button class="ae-step active" data-step="1" data-target="section-script" type="button">
+        <span class="ae-step-dot">1</span>
+        <span class="ae-step-text">Script</span>
+      </button>
+      <div class="ae-step-line"></div>
+      <button class="ae-step" data-step="2" data-target="section-videos" type="button">
+        <span class="ae-step-dot">2</span>
+        <span class="ae-step-text">Videos</span>
+      </button>
+      <div class="ae-step-line"></div>
+      <button class="ae-step" data-step="3" data-target="section-language" type="button">
+        <span class="ae-step-dot">3</span>
+        <span class="ae-step-text">Languages</span>
+      </button>
+      <div class="ae-step-line"></div>
+      <button class="ae-step" data-step="4" data-target="section-sync" type="button">
+        <span class="ae-step-dot">4</span>
+        <span class="ae-step-text">Sync &amp; Match</span>
+      </button>
+      <div class="ae-step-line"></div>
+      <button class="ae-step" data-step="5" data-target="section-timeline" type="button">
+        <span class="ae-step-dot">5</span>
+        <span class="ae-step-text">Timeline</span>
+      </button>
+      <div class="ae-step-line"></div>
+      <button class="ae-step" data-step="6" data-target="section-export" type="button">
+        <span class="ae-step-dot">6</span>
+        <span class="ae-step-text">Export</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="ae-global-error" class="alert alert-error hidden"></div>
+
+  <!-- A. SCRIPT UPLOAD -->
+  <section class="ae-panel reveal is-visible" id="section-script">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">01</span>
+        <div>
+          <h2>Script Upload &amp; Parsing</h2>
+          <p class="ae-panel-desc">Upload a structured script or paste dialogue directly.</p>
+        </div>
+      </div>
+      <div class="ae-format-pills">
+        <span class="ae-pill">TXT</span>
+        <span class="ae-pill">MD</span>
+        <span class="ae-pill">DOCX</span>
+        <span class="ae-pill">PDF</span>
+      </div>
+    </div>
+
+    <div id="script-drop-zone" class="ae-drop-zone">
+      <div class="ae-upload-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <p class="drop-label">Drag &amp; drop your script file here</p>
+      <p class="drop-sub">Recognizes Creator Speech, AI Speech, Text Overlay, Slots &amp; Persistent Hooks</p>
+      <label class="btn btn-secondary" for="script-file-input">Browse Script File</label>
+      <input id="script-file-input" type="file" accept=".txt,.md,.markdown,.docx,.pdf" hidden />
+      <span id="script-filename" class="ae-file-tag hidden"></span>
+    </div>
+
+    <div class="ae-field">
+      <label for="script-direct-text">Or Paste / Edit Script Directly</label>
+      <textarea id="script-direct-text" class="ae-textarea ae-script-editor" rows="5" placeholder="Creator Speech: ...&#10;Text Overlay: ...&#10;AI Speech: ..."></textarea>
+      <div class="ae-actions">
+        <button id="parse-direct-script-btn" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          Parse Script
+        </button>
+      </div>
+    </div>
+
+    <div id="script-parsed-wrap" class="ae-parsed-wrap hidden">
+      <div class="ae-parsed-meta">
+        <strong id="script-title-label">Parsed Script</strong>
+        <span id="script-count-badge" class="ae-pill ae-pill-violet">0 blocks</span>
+      </div>
+      <div id="script-blocks-list" class="ae-script-blocks"></div>
+    </div>
+  </section>
+
+  <!-- B. VIDEO UPLOAD -->
+  <section class="ae-panel reveal" id="section-videos">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">02</span>
+        <div>
+          <h2>Creator &amp; AI Footage</h2>
+          <p class="ae-panel-desc">Upload both source videos independently.</p>
+        </div>
+      </div>
+      <span class="ae-pill">MP4 · MOV · MKV · AVI · WEBM</span>
+    </div>
+
+    <div class="ae-two-col">
+      <div class="ae-video-box">
+        <div class="ae-video-box-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            Creator Video
+          </h3>
+          <button id="creator-remove-btn" class="btn btn-ghost ae-mini-btn hidden" type="button">Remove</button>
+        </div>
+        <div id="creator-drop-zone" class="ae-drop-zone ae-drop-sm">
+          <p class="drop-sub">Drop Creator footage or</p>
+          <label class="btn btn-secondary" for="creator-video-input">Choose File</label>
+          <input id="creator-video-input" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,video/*" hidden />
+        </div>
+        <div id="creator-preview-wrap" class="ae-video-preview hidden">
+          <video id="creator-video-preview" controls muted></video>
+          <div class="ae-video-meta-row">
+            <span class="ae-video-meta" id="creator-video-meta"></span>
+            <label class="btn btn-ghost ae-mini-btn" for="creator-video-input">Replace</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="ae-video-box">
+        <div class="ae-video-box-head">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+            AI Video
+          </h3>
+          <button id="ai-remove-btn" class="btn btn-ghost ae-mini-btn hidden" type="button">Remove</button>
+        </div>
+        <div id="ai-drop-zone" class="ae-drop-zone ae-drop-sm">
+          <p class="drop-sub">Drop AI footage or</p>
+          <label class="btn btn-secondary" for="ai-video-input">Choose File</label>
+          <input id="ai-video-input" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,video/*" hidden />
+        </div>
+        <div id="ai-preview-wrap" class="ae-video-preview hidden">
+          <video id="ai-video-preview" controls muted></video>
+          <div class="ae-video-meta-row">
+            <span class="ae-video-meta" id="ai-video-meta"></span>
+            <label class="btn btn-ghost ae-mini-btn" for="ai-video-input">Replace</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="video-upload-progress-wrap" class="progress-wrap hidden">
+      <div class="progress-label">
+        <span>Uploading footage to studio…</span>
+        <span id="video-upload-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="video-upload-bar" class="progress-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="ae-actions">
+      <button id="upload-videos-btn" class="btn btn-primary" type="button" disabled>
+        Upload Both Videos
+      </button>
+    </div>
+  </section>
+
+  <!-- C. LANGUAGE SELECTION & ALIGNMENT -->
+  <section class="ae-panel reveal" id="section-language">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">03</span>
+        <div>
+          <h2>Language &amp; Alignment Engine</h2>
+          <p class="ae-panel-desc">Independent per-video language detection with 100+ Whisper languages.</p>
+        </div>
+      </div>
+      <span class="ae-pill">Code-Switching · Zero-Gap</span>
+    </div>
+
+    <!-- Quick Language Cards -->
+    <div class="ae-lang-cards-grid">
+      <div class="ae-lang-panel">
+        <div class="ae-lang-panel-head">
+          <label for="creator-lang-select">Creator Video Language</label>
+          <div id="creator-lang-detected" class="ae-lang-badge hidden"></div>
+        </div>
+        <div class="ae-quick-langs" data-target-select="creator-lang-select">
+          <button type="button" class="ae-lang-chip active" data-lang="auto">Auto</button>
+          <button type="button" class="ae-lang-chip" data-lang="en">EN</button>
+          <button type="button" class="ae-lang-chip" data-lang="hi">HI</button>
+          <button type="button" class="ae-lang-chip" data-lang="vi">VI</button>
+          <button type="button" class="ae-lang-chip" data-lang="ro">RO</button>
+          <button type="button" class="ae-lang-chip" data-lang="es">ES</button>
+        </div>
+        <select id="creator-lang-select" class="ae-select">
+          <option value="auto">Auto-detect (Recommended)</option>
+        </select>
+      </div>
+
+      <div class="ae-lang-panel">
+        <div class="ae-lang-panel-head">
+          <label for="ai-lang-select">AI Video Language</label>
+          <div id="ai-lang-detected" class="ae-lang-badge hidden"></div>
+        </div>
+        <div class="ae-quick-langs" data-target-select="ai-lang-select">
+          <button type="button" class="ae-lang-chip active" data-lang="auto">Auto</button>
+          <button type="button" class="ae-lang-chip" data-lang="en">EN</button>
+          <button type="button" class="ae-lang-chip" data-lang="hi">HI</button>
+          <button type="button" class="ae-lang-chip" data-lang="vi">VI</button>
+          <button type="button" class="ae-lang-chip" data-lang="ro">RO</button>
+          <button type="button" class="ae-lang-chip" data-lang="es">ES</button>
+        </div>
+        <select id="ai-lang-select" class="ae-select">
+          <option value="auto">Auto-detect (Recommended)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ae-settings-grid">
+      <div class="ae-field">
+        <label for="model-size-select">Whisper Model</label>
+        <select id="model-size-select" class="ae-select">
+          <option value="small" selected>Small (Balanced)</option>
+          <option value="tiny">Tiny (Fastest)</option>
+          <option value="base">Base (Fast)</option>
+          <option value="medium">Medium (High Accuracy)</option>
+          <option value="large-v3">Large-v3 (Best Multilingual)</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="pad-start-input">Start / End Padding (sec)</label>
+        <div class="ae-inline-inputs">
+          <input id="pad-start-input" type="number" step="0.02" min="0" max="1" value="0.12" class="ae-input" />
+          <input id="pad-end-input" type="number" step="0.02" min="0" max="1" value="0.15" class="ae-input" />
+        </div>
+      </div>
+
+      <div class="ae-field">
+        <label for="silence-db-input">Silence Threshold (dB)</label>
+        <input id="silence-db-input" type="number" step="1" min="-60" max="-15" value="-35" class="ae-input" />
+      </div>
+
+      <div class="ae-field">
+        <label for="min-silence-input">Min Silence Gap (sec)</label>
+        <input id="min-silence-input" type="number" step="0.1" min="0.2" max="3" value="0.5" class="ae-input" />
+      </div>
+    </div>
+
+    <!-- CREATOR INTRO & CREATOR OUTRO CARDS -->
+    <div class="ae-two-col">
+      <div class="ae-lang-panel" id="creator-intro-card">
+        <div class="ae-lang-panel-head">
+          <label for="creator-intro-enabled" style="letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;">CREATOR INTRO</label>
+          <label class="ae-checkbox">
+            <input id="creator-intro-enabled" type="checkbox" checked />
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div class="ae-slider-row">
+          <input id="creator-intro-slider" type="range" min="0" max="10" step="0.5" value="2" class="ae-range" />
+          <div class="ae-sec-input-wrap">
+            <input id="creator-intro-secs" type="number" step="0.5" min="0" max="10" value="2" class="ae-input" />
+            <span class="ae-unit">sec</span>
+          </div>
+        </div>
+        <p class="ae-video-meta">Inserted at start only when first dialogue speaker is AI (0–10s, default 2s).</p>
+      </div>
+
+      <div class="ae-lang-panel" id="creator-outro-card">
+        <div class="ae-lang-panel-head">
+          <label for="creator-outro-enabled" style="letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;">CREATOR OUTRO</label>
+          <label class="ae-checkbox">
+            <input id="creator-outro-enabled" type="checkbox" checked />
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div class="ae-slider-row">
+          <input id="creator-outro-slider" type="range" min="0" max="15" step="0.5" value="4" class="ae-range" />
+          <div class="ae-sec-input-wrap">
+            <input id="creator-outro-secs" type="number" step="0.5" min="0" max="15" value="4" class="ae-input" />
+            <span class="ae-unit">sec</span>
+          </div>
+        </div>
+        <p class="ae-video-meta">Always appended at end from end of Creator video (0–15s, default 4s).</p>
+
+        <!-- OUTRO SOUND EFFECT -->
+        <div class="ae-sfx-box" id="outro-sfx-panel">
+          <div class="ae-lang-panel-head">
+            <label style="letter-spacing:.05em;text-transform:uppercase;font-size:.76rem;">Outro Sound Effect</label>
+            <span class="ae-pill">MP3 · WAV · M4A · AAC · OGG</span>
+          </div>
+          <div class="ae-sfx-upload-row">
+            <select id="sfx-select" class="ae-select" aria-label="Select uploaded sound effect">
+              <option value="">None (No sound effect)</option>
+            </select>
+            <label class="btn btn-secondary ae-mini-btn" for="sfx-file-input">Upload SFX</label>
+            <input id="sfx-file-input" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,audio/*" hidden />
+          </div>
+
+          <div id="sfx-info-wrap" class="ae-sfx-info hidden">
+            <div class="ae-video-meta-row">
+              <span id="sfx-meta-label" class="ae-video-meta"></span>
+              <div style="display:flex;gap:.35rem;">
+                <label class="btn btn-ghost ae-mini-btn" for="sfx-file-input">Replace</label>
+                <button id="sfx-remove-btn" class="btn btn-ghost ae-mini-btn" type="button">Remove</button>
+              </div>
+            </div>
+            <audio id="sfx-audio-preview" controls style="width:100%;height:34px;margin-top:.35rem;"></audio>
+          </div>
+
+          <div class="ae-sfx-controls-grid">
+            <div class="ae-field">
+              <label for="sfx-volume-slider">SFX Volume: <span id="sfx-volume-label">100%</span></label>
+              <input id="sfx-volume-slider" type="range" min="0" max="200" step="5" value="100" class="ae-range" />
+            </div>
+            <div class="ae-field">
+              <label for="outro-orig-volume-slider">Outro Original Audio: <span id="outro-orig-volume-label">100%</span></label>
+              <input id="outro-orig-volume-slider" type="range" min="0" max="200" step="5" value="100" class="ae-range" />
+            </div>
+            <div class="ae-field">
+              <label for="sfx-fade-in-input">Fade In (sec)</label>
+              <input id="sfx-fade-in-input" type="number" step="0.1" min="0" max="5" value="0.0" class="ae-input" />
+            </div>
+            <div class="ae-field">
+              <label for="sfx-fade-out-input">Fade Out (sec)</label>
+              <input id="sfx-fade-out-input" type="number" step="0.1" min="0" max="5" value="0.3" class="ae-input" />
+            </div>
+          </div>
+
+          <div class="ae-actions">
+            <button id="preview-outro-sfx-btn" class="btn btn-secondary ae-mini-btn" type="button" disabled>Preview Outro + SFX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ae-toggles-row">
+      <label class="ae-checkbox">
+        <input id="code-switching-toggle" type="checkbox" checked />
+        <span>Enable multilingual code-switching detection</span>
+      </label>
+      <label class="ae-checkbox">
+        <input id="preserve-short-pauses-toggle" type="checkbox" checked />
+        <span>Preserve short natural pauses within speech</span>
+      </label>
+      <label class="ae-checkbox">
+        <input id="remove-gaps-toggle" type="checkbox" checked />
+        <span>Remove long unnecessary silence gaps</span>
+      </label>
+    </div>
+
+    <div class="ae-actions">
+      <button id="analyze-btn" class="btn btn-primary btn-lg" type="button" disabled>
+        Analyze &amp; Synchronize Dialogue
+      </button>
+    </div>
+  </section>
+
+  <!-- D. SYNCHRONIZATION PROGRESS & WAVEFORM -->
+  <section class="ae-panel hidden" id="section-sync">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">04</span>
+        <div>
+          <h2>Analysis &amp; Synchronization</h2>
+          <p class="ae-panel-desc">Acoustic turn detection, script alignment, and timestamp locking.</p>
+        </div>
+      </div>
+      <div class="ae-timeline-actions">
+        <a id="open-monitor-btn" class="btn btn-secondary ae-mini-btn hidden" href="/auto-processing.html" target="_blank">Open 12-Stage Monitor</a>
+        <span id="sync-status-badge" class="ae-pill ae-pill-violet">Processing</span>
+      </div>
+    </div>
+
+    <!-- Animated Waveform Visualizer -->
+    <div class="ae-waveform-box" id="sync-waveform" aria-hidden="true">
+      <div class="ae-waveform-bars">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span class="ae-waveform-caption">Synchronizing audio &amp; script turns</span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="sync-stage-label">Starting…</span>
+        <span id="sync-pct-label">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="sync-progress-bar" class="progress-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <ul id="ae-stage-list" class="ae-stage-grid">
+      <li data-idx="1">1. Uploading files</li>
+      <li data-idx="2">2. Parsing script</li>
+      <li data-idx="3">3. Extracting audio</li>
+      <li data-idx="4">4. Detecting languages</li>
+      <li data-idx="5">5. Transcribing speech</li>
+      <li data-idx="6">6. Matching dialogue</li>
+      <li data-idx="7">7. Aligning timestamps</li>
+      <li data-idx="8">8. Splitting videos</li>
+      <li data-idx="9">9. Building timeline</li>
+      <li data-idx="10">10. Rendering final video</li>
+    </ul>
+
+    <div id="sync-report-box" class="ae-sync-report hidden"></div>
+  </section>
+
+  <!-- E. EDITING TIMELINE -->
+  <section class="ae-panel hidden" id="section-timeline">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">05</span>
+        <div>
+          <h2>Visual Editing Timeline</h2>
+          <p class="ae-panel-desc">Preview clips, fine-tune bounds, edit Text Overlays, and approve sequence.</p>
+        </div>
+      </div>
+      <div class="ae-timeline-actions">
+        <span id="timeline-duration-badge" class="ae-pill ae-pill-violet">0.0s</span>
+        <button id="save-timeline-btn" class="btn btn-secondary" type="button">Save Changes</button>
+        <button id="approve-timeline-btn" class="btn btn-primary" type="button">Approve Timeline</button>
+      </div>
+    </div>
+
+    <div class="ae-tracks-wrap">
+      <div class="ae-track-ruler" id="timeline-ruler">
+        <span>0.0s</span><span>Sequence Timeline</span><span id="ruler-end-label">0.0s</span>
+      </div>
+      <div class="ae-track-row">
+        <span class="ae-track-label">Creator</span>
+        <div id="track-creator" class="ae-track-lane"></div>
+      </div>
+      <div class="ae-track-row">
+        <span class="ae-track-label">AI</span>
+        <div id="track-ai" class="ae-track-lane"></div>
+      </div>
+      <div class="ae-track-row">
+        <span class="ae-track-label">Outro SFX</span>
+        <div id="track-sfx" class="ae-track-lane"></div>
+      </div>
+    </div>
+
+    <div id="duration-summary-box" class="ae-sync-report hidden"></div>
+
+    <div id="clip-preview-box" class="ae-clip-preview hidden">
+      <div class="ae-clip-preview-head">
+        <strong id="clip-preview-title">Clip Preview</strong>
+        <button id="close-clip-preview" class="btn btn-ghost ae-mini-btn" type="button">Close</button>
+      </div>
+      <video id="clip-preview-player" controls playsinline></video>
+    </div>
+
+    <div id="timeline-segments-list" class="ae-timeline-list"></div>
+  </section>
+
+  <!-- F. EXPORT -->
+  <section class="ae-panel hidden" id="section-export">
+    <div class="ae-panel-head">
+      <div class="ae-panel-title-group">
+        <span class="ae-step-tag">06</span>
+        <div>
+          <h2>Export &amp; Subtitles</h2>
+          <p class="ae-panel-desc">Render publication-ready H.264 MP4 with optional Text Overlay subtitles.</p>
+        </div>
+      </div>
+      <span class="ae-pill">H.264 MP4 · AAC</span>
+    </div>
+
+    <div class="ae-settings-grid">
+      <div class="ae-field">
+        <label for="export-resolution">Resolution</label>
+        <select id="export-resolution" class="ae-select">
+          <option value="original">Original</option>
+          <option value="1080p">1080p (Full HD)</option>
+          <option value="720p">720p (HD)</option>
+          <option value="480p">480p (SD)</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="export-aspect">Aspect Ratio</label>
+        <select id="export-aspect" class="ae-select">
+          <option value="original">Original</option>
+          <option value="9:16">9:16 Portrait (Reels / Shorts)</option>
+          <option value="1:1">1:1 Square</option>
+          <option value="16:9">16:9 Landscape</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="export-aspect-mode">Framing Mode (No Stretching)</label>
+        <select id="export-aspect-mode" class="ae-select">
+          <option value="blur">Blurred Background</option>
+          <option value="fit">Fit (Letterbox / Pad)</option>
+          <option value="crop">Center Crop</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="export-transition">Transition Crossfade (sec)</label>
+        <input id="export-transition" type="number" step="0.05" min="0" max="1" value="0" class="ae-input" />
+      </div>
+
+      <div class="ae-field">
+        <label for="export-sub-mode">Subtitle Mode</label>
+        <select id="export-sub-mode" class="ae-select">
+          <option value="none">No Subtitles</option>
+          <option value="sentence">Sentence Subtitles</option>
+          <option value="karaoke">Karaoke (Word Highlight)</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="export-sub-output">Subtitle Source / Language</label>
+        <select id="export-sub-output" class="ae-select">
+          <option value="overlay" selected>Script Text Overlay (Recommended)</option>
+          <option value="original">Original Dialogue</option>
+          <option value="translated">Translated Only</option>
+          <option value="both">Both (Overlay + Translated)</option>
+        </select>
+      </div>
+
+      <div class="ae-field">
+        <label for="export-target-lang">Target Translation Language</label>
+        <input id="export-target-lang" type="text" placeholder="e.g. English, Hindi, Spanish" class="ae-input" />
+      </div>
+    </div>
+
+    <div class="ae-actions">
+      <button id="render-final-btn" class="btn btn-primary btn-lg" type="button">
+        Render Final MP4
+      </button>
+    </div>
+
+    <div id="render-progress-wrap" class="progress-wrap hidden">
+      <div class="progress-label">
+        <span id="render-stage-label">Rendering final MP4…</span>
+        <span id="render-pct-label">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="render-progress-bar" class="progress-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="final-result-box" class="ae-final-result hidden">
+      <div class="ae-panel-head">
+        <h3>Final AI-Rendered Video</h3>
+        <span id="final-render-meta" class="ae-pill"></span>
+      </div>
+      <video id="final-video-player" controls playsinline></video>
+      <div class="ae-actions">
+        <button id="rerender-ai-btn" class="btn btn-secondary btn-lg" type="button">Re-render with AI</button>
+        <a id="edit-manually-btn" class="btn btn-secondary btn-lg" href="/manual-editor.html">Edit Manually</a>
+        <a id="download-mp4-btn" class="btn btn-primary btn-lg" href="#" download>Export Final Video</a>
+        <a id="download-srt-btn" class="btn btn-secondary btn-lg hidden" href="#" download>Download SRT</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── SAVED PROJECTS MODAL ── -->
+<div id="projects-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="projects-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="projects-modal-title">Saved Projects</h3>
+      <button id="close-projects-modal" class="btn btn-ghost ae-mini-btn" type="button">Close</button>
+    </div>
+    <div id="projects-modal-list" class="ae-modal-list">
+      <p class="drop-sub">Loading saved projects…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── SETTINGS MODAL ── -->
+<div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="settings-modal-title">Studio Defaults</h3>
+      <button id="close-settings-modal" class="btn btn-ghost ae-mini-btn" type="button">Close</button>
+    </div>
+    <p class="drop-sub">Configure default processing options for your session.</p>
+    <div class="ae-settings-grid">
+      <div class="ae-field">
+        <label for="pref-model">Default Whisper Model</label>
+        <select id="pref-model" class="ae-select">
+          <option value="small">Small (Balanced)</option>
+          <option value="medium">Medium (High Accuracy)</option>
+          <option value="large-v3">Large-v3 (Best)</option>
+        </select>
+      </div>
+      <div class="ae-field">
+        <label for="pref-intro">Default Camera Intro (sec)</label>
+        <input id="pref-intro" type="number" step="0.2" min="0.5" max="6" value="2.0" class="ae-input" />
+      </div>
+    </div>
+    <div class="ae-actions">
+      <button id="save-settings-btn" class="btn btn-primary" type="button">Apply Defaults</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script src="/static/js/motion.js"></script>
+<script src="/static/js/auto-editor.js"></script>
+</body>
+</html>

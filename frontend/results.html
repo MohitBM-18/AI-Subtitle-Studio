@@ -5,20 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your Video is Ready – AI Subtitle Studio</title>
   <link rel="stylesheet" href="/static/css/style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="app-page">
 
 <nav class="nav">
   <div class="nav-inner">
-    <a class="logo" href="/">🎬 AI Subtitle Studio</a>
+    <a class="logo" href="/">
+      <span class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </span>
+      <span>AI Subtitle Studio</span>
+    </a>
+    <div id="nav-links" class="nav-links">
+      <a class="nav-link active" href="/upload.html">Subtitle Generator</a>
+      <a class="nav-link" href="/auto-editor.html">AI Auto Editor</a>
+      <a class="nav-link" href="/auto-editor.html#projects">Saved Projects</a>
+      <a class="nav-link" href="/auto-editor.html#settings">Settings</a>
+    </div>
   </div>
 </nav>
 
 <main class="app-main results-main">
   <div class="results-card">
-    <div class="success-icon">🎉</div>
-    <h1>Your Video is Ready!</h1>
+    <div class="success-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1>Your Video is Ready</h1>
     <p class="results-sub">Subtitles are permanently embedded. Play it below or download the MP4.</p>
 
     <!-- Final video player -->
@@ -29,7 +42,7 @@
     <!-- Actions -->
     <div class="results-actions">
       <a id="download-btn" class="btn btn-primary btn-lg" href="#" download>
-        ⬇️ Download MP4
+        Download MP4
       </a>
       <a class="btn btn-secondary btn-lg" href="/upload.html">
         Process Another Video

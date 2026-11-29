@@ -32,6 +32,18 @@ class Settings(BaseSettings):
     upload_dir: str = "storage/uploads"
     temp_dir:   str = "storage/temporary"
     output_dir: str = "storage/outputs"
+    auto_editor_dir: str = "storage/auto_editor"
+
+    # ── Auto Editor defaults ──────────────────────────────────
+    auto_editor_script_extensions: str = ".txt,.md,.markdown,.docx,.pdf"
+    auto_editor_audio_extensions: str = ".mp3,.wav,.m4a,.aac,.ogg"
+    max_script_size_mb: int = 20
+    max_sfx_size_mb: int = 50
+    auto_editor_padding_start: float = 0.12
+    auto_editor_padding_end: float = 0.15
+    auto_editor_min_clip_duration: float = 0.35
+    auto_editor_max_clip_duration: float = 120.0
+    auto_editor_transition_duration: float = 0.0
 
     # ── CORS ──────────────────────────────────────────────────
     cors_origins: str = "*"
@@ -65,8 +77,22 @@ class Settings(BaseSettings):
         return p
 
     @property
+    def auto_editor_path(self) -> Path:
+        p = BASE_DIR / self.auto_editor_dir
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
     def allowed_ext_set(self) -> set:
         return {e.strip().lower() for e in self.allowed_extensions.split(",")}
+
+    @property
+    def allowed_script_ext_set(self) -> set:
+        return {e.strip().lower() for e in self.auto_editor_script_extensions.split(",")}
+
+    @property
+    def allowed_audio_ext_set(self) -> set:
+        return {e.strip().lower() for e in self.auto_editor_audio_extensions.split(",")}
 
 
 settings = Settings()

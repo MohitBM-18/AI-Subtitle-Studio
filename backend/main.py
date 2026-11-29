@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 
 from backend.config import settings
-from backend.routes import upload, transcription, translation, rendering, jobs
+from backend.routes import upload, transcription, translation, rendering, jobs, auto_editor
 
 # ── App instance ──────────────────────────────────────────────────────────────
 app = FastAPI(
@@ -35,6 +35,7 @@ app.include_router(transcription.router, prefix="/api", tags=["transcription"])
 app.include_router(translation.router,   prefix="/api", tags=["translation"])
 app.include_router(rendering.router,     prefix="/api", tags=["rendering"])
 app.include_router(jobs.router,          prefix="/api", tags=["jobs"])
+app.include_router(auto_editor.router,   prefix="/api", tags=["auto-editor"])
 
 # ── Health check ──────────────────────────────────────────────────────────────
 @app.get("/health", tags=["health"])
