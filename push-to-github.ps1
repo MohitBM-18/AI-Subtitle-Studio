@@ -3,7 +3,7 @@
 # Run this ONCE from inside the project folder to link it to your GitHub repo.
 # Edit the REPO_URL line before running.
 
-$REPO_URL = "https://github.com/MohitBM-18/AI-Subtitle-Studio.git"
+$REPO_URL = "https://github.com/YOUR_USERNAME/AI-Subtitle-Studio.git"
 
 git remote add origin $REPO_URL
 git branch -M main

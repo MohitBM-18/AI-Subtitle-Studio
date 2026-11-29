@@ -79,7 +79,7 @@ AI-Subtitle-Studio/
 
 ### 1. Clone the repo
 ```powershell
-git clone https://github.com/MohitBM-18/AI-Subtitle-Studio.git
+git clone https://github.com/YOUR_USERNAME/AI-Subtitle-Studio.git
 cd AI-Subtitle-Studio
 ```
 
