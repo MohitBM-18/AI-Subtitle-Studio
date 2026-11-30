@@ -15,13 +15,21 @@ from backend.models.auto_editor_schemas import (
     TimelineSegment,
 )
 from backend.services.audio_extractor import extract_audio
-from backend.services.clip_extractor import detect_active_subclips, extract_clip, probe_video
+from backend.services.clip_extractor import (
+    detect_active_subclips,
+    extract_clip,
+    filter_repeated_subclips,
+    probe_video,
+)
 from backend.services.subtitle_generator import (
     write_bilingual_srt,
     write_karaoke_srt,
     write_sentence_srt,
 )
-from backend.services.timeline_builder import timeline_to_subtitle_segments
+from backend.services.timeline_builder import (
+    final_checkup_timeline,
+    timeline_to_subtitle_segments,
+)
 from backend.services.translation import translate_text
 from backend.services.video_renderer import burn_subtitles
 
@@ -337,6 +345,9 @@ def render_auto_edited_video(
       4. Optionally generate & burn subtitles (Sentence / Karaoke; Original / Translated / Both).
     Returns dict with output_video and optional srt_path.
     """
+    # Final check-up pass: remove overlapping/duplicate source segments before render
+    timeline = final_checkup_timeline(timeline, remove_gaps=req.remove_gaps)
+
     included: List[TimelineSegment] = [
         s for s in timeline.segments if s.included and (s.original_end > s.original_start)
     ]
@@ -377,11 +388,15 @@ def render_auto_edited_video(
         src_has_audio = c_meta["has_audio"] if seg.speaker == "creator" else a_meta["has_audio"]
         src_wav = c_wav if seg.speaker == "creator" else a_wav
 
-        sub_ranges = (
-            detect_active_subclips(src_wav, seg.original_start, seg.original_end)
-            if (req.remove_gaps and seg.alignment_method not in ("camera_intro", "camera_outro"))
-            else [(seg.original_start, seg.original_end)]
-        )
+        if req.remove_gaps and seg.alignment_method not in ("camera_intro", "camera_outro"):
+            sub_ranges = detect_active_subclips(src_wav, seg.original_start, seg.original_end)
+            sub_ranges = filter_repeated_subclips(
+                sub_ranges,
+                words=seg.words,
+                dialogue_text=seg.dialogue_text,
+            )
+        else:
+            sub_ranges = [(seg.original_start, seg.original_end)]
 
         for sub_start, sub_end in sub_ranges:
             clip_counter += 1

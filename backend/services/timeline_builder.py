@@ -207,3 +207,74 @@ def timeline_to_subtitle_segments(
         )
 
     return sub_segments
+
+
+def final_checkup_timeline(
+    timeline: TimelineData,
+    remove_gaps: bool = True,
+) -> TimelineData:
+    """
+    Final pre-render check-up on the timeline:
+      1. Prevents same-source timestamp overlaps (including overlapping with
+         Creator Intro) so no spoken phrase is played twice.
+      2. Excludes accidental duplicate/contained segments on the same source video.
+      3. Recomputes output timestamps and duration summary so subtitles stay in sync.
+    """
+    checked: List[TimelineSegment] = []
+    last_by_source: dict[str, TimelineSegment] = {}
+    last_included: Optional[TimelineSegment] = None
+
+    for raw_seg in timeline.segments:
+        seg = raw_seg.model_copy(deep=True)
+        if not seg.included or seg.original_end <= seg.original_start:
+            checked.append(seg)
+            continue
+
+        src_key = seg.source_video_id or seg.source_video
+        is_special = seg.alignment_method in ("camera_intro", "camera_outro")
+
+        if not is_special:
+            prev_src = last_by_source.get(src_key)
+            if prev_src is not None and seg.original_start < prev_src.original_end:
+                if seg.original_end <= prev_src.original_end + 0.05:
+                    seg.included = False
+                    extra = "Excluded by final check-up: duplicate/overlapping source range."
+                    seg.notes = f"{seg.notes} {extra}".strip() if seg.notes else extra
+                    checked.append(seg)
+                    continue
+
+                seg.original_start = round(prev_src.original_end, 3)
+                if seg.words:
+                    seg.words = [
+                        w
+                        for w in seg.words
+                        if ((float(w.get("start", 0.0)) + float(w.get("end", 0.0))) * 0.5)
+                        >= (seg.original_start - 0.04)
+                    ]
+                if (seg.original_end - seg.original_start) < 0.08:
+                    seg.included = False
+                    extra = "Excluded by final check-up: too short after overlap trim."
+                    seg.notes = f"{seg.notes} {extra}".strip() if seg.notes else extra
+                    checked.append(seg)
+                    continue
+
+            if (
+                remove_gaps
+                and last_included is not None
+                and last_included.alignment_method not in ("camera_intro", "camera_outro")
+                and last_included.speaker == seg.speaker
+                and (last_included.source_video_id or last_included.source_video) == src_key
+                and abs(seg.original_start - last_included.original_start) < 0.15
+                and abs(seg.original_end - last_included.original_end) < 0.15
+            ):
+                seg.included = False
+                extra = "Excluded by final check-up: duplicate consecutive segment."
+                seg.notes = f"{seg.notes} {extra}".strip() if seg.notes else extra
+                checked.append(seg)
+                continue
+
+        last_by_source[src_key] = seg
+        last_included = seg
+        checked.append(seg)
+
+    return recalculate_timeline(timeline, checked)

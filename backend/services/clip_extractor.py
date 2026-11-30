@@ -3,12 +3,136 @@ Clip Extractor & Media Prober – uses FFprobe/FFmpeg to inspect source videos
 and extract frame-accurate, A/V-synchronized dialogue clips.
 """
 from __future__ import annotations
+import difflib
 import json
+import re
 import subprocess
 import wave
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
+
+
+_PUNCT_RE = re.compile(r"[^\w\s]", re.UNICODE)
+
+
+def _norm_subclip_text(text: str) -> str:
+    cleaned = _PUNCT_RE.sub(" ", (text or "").lower())
+    return " ".join(cleaned.split())
+
+
+def _word_field(w: Any, key: str, default: Any = None) -> Any:
+    if isinstance(w, dict):
+        return w.get(key, default)
+    return getattr(w, key, default)
+
+
+def filter_repeated_subclips(
+    sub_ranges: List[Tuple[float, float]],
+    words: Optional[List[Any]] = None,
+    dialogue_text: str = "",
+) -> List[Tuple[float, float]]:
+    """
+    Final gap-cut check-up on active subclips within a single dialogue segment.
+    Removes false-start stutters (e.g. 'wha' followed by 'what') and accidental
+    retake duplicates (e.g. 'what' repeated twice) so the same dialogue is never
+    spoken twice after silence gaps are cut.
+    """
+    if len(sub_ranges) <= 1 or not words:
+        return sub_ranges
+
+    sub_texts: List[str] = []
+    for s, e in sub_ranges:
+        matched_words: List[str] = []
+        for w in words:
+            ws = float(_word_field(w, "start", 0.0) or 0.0)
+            we = float(_word_field(w, "end", ws) or ws)
+            mid = (ws + we) * 0.5
+            if (s - 0.04) <= mid <= (e + 0.04):
+                w_txt = str(_word_field(w, "word", "") or "").strip()
+                if w_txt:
+                    matched_words.append(w_txt)
+        sub_texts.append(_norm_subclip_text(" ".join(matched_words)))
+
+    # If no words mapped to any subclip, keep as-is rather than guessing
+    if not any(sub_texts):
+        return sub_ranges
+
+    script_norm = _norm_subclip_text(dialogue_text)
+    script_toks = script_norm.split()
+
+    def _is_intentional_repeat(phrase: str) -> bool:
+        if not phrase or not script_norm:
+            return False
+        toks = phrase.split()
+        if len(toks) == 0 or len(toks) > len(script_toks):
+            return False
+        count = 0
+        for idx in range(len(script_toks) - len(toks) + 1):
+            if script_toks[idx : idx + len(toks)] == toks:
+                count += 1
+        return count >= 2
+
+    keep = [True] * len(sub_ranges)
+
+    # 1. Drop short empty/breath subclips when other subclips carry the dialogue
+    for i, (s, e) in enumerate(sub_ranges):
+        if not sub_texts[i] and (e - s) < 0.45:
+            keep[i] = False
+
+    # 2. Detect false-start stutters and duplicate retakes across subclips
+    for i in range(len(sub_ranges)):
+        if not keep[i] or not sub_texts[i]:
+            continue
+        t_i = sub_texts[i]
+        toks_i = t_i.split()
+
+        for j in range(i + 1, len(sub_ranges)):
+            if not keep[j] or not sub_texts[j]:
+                continue
+            t_j = sub_texts[j]
+            toks_j = t_j.split()
+
+            if _is_intentional_repeat(t_i):
+                continue
+
+            # Case A: False start / stutter prefix (e.g. "wha" -> "what", "what is" -> "what is this")
+            is_prefix = (
+                len(toks_i) <= 3
+                and len(t_i) >= 2
+                and t_j.startswith(t_i)
+            )
+            is_word_stutter = (
+                len(toks_i) == 1
+                and len(toks_i[0]) >= 2
+                and (
+                    toks_j[0].startswith(toks_i[0])
+                    or difflib.SequenceMatcher(None, toks_i[0], toks_j[0]).ratio() >= 0.72
+                )
+            )
+            is_phrase_restart = (
+                len(toks_i) <= len(toks_j)
+                and toks_j[: len(toks_i)] == toks_i
+            )
+
+            if is_prefix or is_word_stutter or is_phrase_restart:
+                keep[i] = False
+                break
+
+            # Case B: Duplicate / near-duplicate retake (e.g. "what" -> "what")
+            sim = difflib.SequenceMatcher(None, t_i, t_j).ratio()
+            if sim >= 0.78:
+                score_i = difflib.SequenceMatcher(None, t_i, script_norm).ratio() if script_norm else 0.0
+                score_j = difflib.SequenceMatcher(None, t_j, script_norm).ratio() if script_norm else 0.0
+                if score_i > score_j + 0.08:
+                    keep[j] = False
+                else:
+                    # Keep later (cleaner) take by default
+                    keep[i] = False
+                    break
+
+    filtered = [r for r, k in zip(sub_ranges, keep) if k]
+    return filtered or [sub_ranges[-1]]
 
 
 def detect_active_subclips(

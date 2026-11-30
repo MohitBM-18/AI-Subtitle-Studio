@@ -18,7 +18,12 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from backend.main import app
-from backend.models.auto_editor_schemas import AutoEditorRenderRequest, ScriptSegment
+from backend.models.auto_editor_schemas import (
+    AutoEditorRenderRequest,
+    ScriptSegment,
+    TimelineData,
+    TimelineSegment,
+)
 from backend.models.schemas import SubtitleSegment, WordTimestamp
 from backend.services.auto_video_editor import (
     apply_clip_volume,
@@ -27,7 +32,7 @@ from backend.services.auto_video_editor import (
     resolve_target_dimensions,
     validate_rendered_video,
 )
-from backend.services.clip_extractor import probe_video
+from backend.services.clip_extractor import filter_repeated_subclips, probe_video
 from backend.services.dialogue_duration_calculator import (
     calculate_duration_summary,
     format_duration_hms,
@@ -45,6 +50,7 @@ from backend.services.silence_detector import (
 from backend.services.speech_matcher import match_script_to_transcripts
 from backend.services.timeline_builder import (
     build_timeline,
+    final_checkup_timeline,
     recalculate_timeline,
     timeline_to_subtitle_segments,
 )
@@ -461,3 +467,89 @@ class TestDurationSilenceAndTracker(unittest.TestCase):
             apply_clip_volume(outro_mp4, vol_mp4, volume=0.0, muted=True)
             self.assertTrue(vol_mp4.is_file())
             self.assertTrue(probe_video(vol_mp4)["has_audio"])
+
+
+class TestGapCutAndFinalCheckup(unittest.TestCase):
+    def test_filter_repeated_subclips_removes_stutter_and_retake(self):
+        # 1. False-start stutter: "wha" (1.0-1.25) followed by "what" (1.8-2.4)
+        sub_ranges = [(1.0, 1.25), (1.8, 2.4)]
+        words = [
+            {"word": "wha", "start": 1.02, "end": 1.22},
+            {"word": "what", "start": 1.82, "end": 2.35},
+        ]
+        cleaned = filter_repeated_subclips(sub_ranges, words=words, dialogue_text="What")
+        self.assertEqual(cleaned, [(1.8, 2.4)])
+
+        # 2. Exact duplicate retake: "what" twice
+        words_dup = [
+            {"word": "what", "start": 1.02, "end": 1.24},
+            {"word": "what", "start": 1.82, "end": 2.35},
+        ]
+        cleaned_dup = filter_repeated_subclips(sub_ranges, words=words_dup, dialogue_text="What")
+        self.assertEqual(cleaned_dup, [(1.8, 2.4)])
+
+        # 3. Intentional repeat in script ("What, what") keeps both
+        cleaned_intent = filter_repeated_subclips(sub_ranges, words=words_dup, dialogue_text="What, what")
+        self.assertEqual(cleaned_intent, sub_ranges)
+
+        # 4. Distinct words split by pause ("Hello" ... "world") keeps both
+        words_distinct = [
+            {"word": "Hello", "start": 1.02, "end": 1.24},
+            {"word": "world", "start": 1.82, "end": 2.35},
+        ]
+        cleaned_distinct = filter_repeated_subclips(sub_ranges, words=words_distinct, dialogue_text="Hello world")
+        self.assertEqual(cleaned_distinct, sub_ranges)
+
+    def test_final_checkup_timeline_removes_overlaps_and_duplicates(self):
+        segs = [
+            TimelineSegment(
+                segment_number=1,
+                speaker="creator",
+                source_video="creator",
+                source_video_id="c.mp4",
+                original_start=0.0,
+                original_end=2.0,
+                output_start=0.0,
+                output_end=2.0,
+                duration=2.0,
+                dialogue_text="[Creator Intro]",
+                alignment_method="camera_intro",
+                included=True,
+            ),
+            TimelineSegment(
+                segment_number=2,
+                speaker="creator",
+                source_video="creator",
+                source_video_id="c.mp4",
+                original_start=1.8,
+                original_end=3.0,
+                output_start=2.0,
+                output_end=3.2,
+                duration=1.2,
+                dialogue_text="What",
+                included=True,
+            ),
+            TimelineSegment(
+                segment_number=3,
+                speaker="creator",
+                source_video="creator",
+                source_video_id="c.mp4",
+                original_start=2.0,
+                original_end=3.0,
+                output_start=3.2,
+                output_end=4.2,
+                duration=1.0,
+                dialogue_text="What",
+                included=True,
+            ),
+        ]
+        tl = TimelineData(job_id="chk1", total_duration=4.2, segments=segs)
+        checked = final_checkup_timeline(tl, remove_gaps=True)
+
+        # Intro untouched, seg 2 trimmed from 1.8 -> 2.0, seg 3 excluded as duplicate
+        self.assertTrue(checked.segments[0].included)
+        self.assertTrue(checked.segments[1].included)
+        self.assertAlmostEqual(checked.segments[1].original_start, 2.0, places=3)
+        self.assertAlmostEqual(checked.segments[1].duration, 1.0, places=3)
+        self.assertFalse(checked.segments[2].included)
+        self.assertAlmostEqual(checked.total_duration, 3.0, places=3)
