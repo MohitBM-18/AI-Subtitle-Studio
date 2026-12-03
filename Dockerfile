@@ -15,11 +15,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy source code
 COPY . .
 
-# Create storage directories
-RUN mkdir -p storage/uploads storage/temporary storage/outputs
+# Create storage directories (writable for non-root container platforms like HF Spaces)
+RUN mkdir -p storage/uploads storage/temporary storage/outputs storage/auto_editor && \
+    chmod -R 777 /app/storage
 
 # Expose FastAPI port
 EXPOSE 8000
 
-# Start the app
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start the app (supports $PORT on cloud hosts, defaults to 8000)
+CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -118,7 +118,8 @@
   // 5. Mobile navigation toggle
   const mobileToggle = document.getElementById("mobile-nav-toggle");
   const navLinks = document.getElementById("nav-links");
-  if (mobileToggle && navLinks) {
+  if (mobileToggle && navLinks && !mobileToggle.dataset.navBound) {
+    mobileToggle.dataset.navBound = "1";
     mobileToggle.addEventListener("click", () => {
       navLinks.classList.toggle("open");
     });

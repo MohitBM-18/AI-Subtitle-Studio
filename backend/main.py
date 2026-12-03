@@ -13,7 +13,7 @@ from backend.routes import upload, transcription, translation, rendering, jobs, 
 
 # ── App instance ──────────────────────────────────────────────────────────────
 app = FastAPI(
-    title="AI Subtitle Studio",
+    title="Salvotore's Editor",
     description="AI-powered video subtitle generation, translation & permanent embedding",
     version="1.0.0",
     docs_url="/api/docs",
@@ -46,6 +46,21 @@ async def health():
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
 if frontend_dir.exists():
     app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
+
+    @app.get("/manifest.json", include_in_schema=False)
+    async def serve_manifest():
+        return FileResponse(
+            str(frontend_dir / "manifest.json"),
+            media_type="application/manifest+json",
+        )
+
+    @app.get("/sw.js", include_in_schema=False)
+    async def serve_sw():
+        return FileResponse(
+            str(frontend_dir / "sw.js"),
+            media_type="application/javascript",
+            headers={"Service-Worker-Allowed": "/"},
+        )
 
     @app.get("/", include_in_schema=False)
     async def serve_index():

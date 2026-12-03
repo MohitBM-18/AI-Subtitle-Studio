@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Auto Editor – AI Subtitle Studio</title>
+  <title>AI Auto Editor – Salvotore's Editor</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
   <link rel="stylesheet" href="/static/css/style.css" />
   <link rel="stylesheet" href="/static/css/auto-editor.css" />
+  <script src="/static/js/pwa.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -22,7 +28,7 @@
       <span class="logo-mark">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
       </span>
-      <span>AI Subtitle Studio</span>
+      <span>Salvotore's Editor</span>
     </a>
 
     <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Toggle navigation">
@@ -172,7 +178,7 @@
           <input id="creator-video-input" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,video/*" hidden />
         </div>
         <div id="creator-preview-wrap" class="ae-video-preview hidden">
-          <video id="creator-video-preview" controls muted></video>
+          <video id="creator-video-preview" controls muted playsinline></video>
           <div class="ae-video-meta-row">
             <span class="ae-video-meta" id="creator-video-meta"></span>
             <label class="btn btn-ghost ae-mini-btn" for="creator-video-input">Replace</label>
@@ -194,7 +200,7 @@
           <input id="ai-video-input" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,video/*" hidden />
         </div>
         <div id="ai-preview-wrap" class="ae-video-preview hidden">
-          <video id="ai-video-preview" controls muted></video>
+          <video id="ai-video-preview" controls muted playsinline></video>
           <div class="ae-video-meta-row">
             <span class="ae-video-meta" id="ai-video-meta"></span>
             <label class="btn btn-ghost ae-mini-btn" for="ai-video-input">Replace</label>

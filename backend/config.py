@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # project root
 
 class Settings(BaseSettings):
     # ── Server ────────────────────────────────────────────────
-    host: str = "127.0.0.1"
+    host: str = "0.0.0.0"
     port: int = 8000
 
     # ── OpenAI (optional) ─────────────────────────────────────
